@@ -16,8 +16,11 @@ Use `npm.cmd run web` for a browser preview, `npm.cmd run typecheck` for TypeScr
 
 ```text
 src/
-  app/_layout.tsx         Expo Router renders the current page through Slot
-  app/index.tsx       Home screen and search state at /
+  app/_layout.tsx              Root Stack
+  app/(tabs)/_layout.tsx       Native Home and Explore tabs
+  app/(tabs)/index.tsx         Home screen and search state at /
+  app/(tabs)/explore.tsx       Explore tab
+  app/category/[id].tsx        Category detail and unknown-ID fallback
   components/CategoryCard.tsx   Accessible image button and typed press callback
   data/categories.ts           Category type and four campus categories
 assets/images/categories/      Bundled category photos
@@ -54,13 +57,13 @@ TypeScript and Expo lint both exited successfully. Expo Doctor passed 20 of 20 c
 
 Home keeps the search field and its preview in sync through `searchQuery`, `value` and `onChangeText`. Clear resets the field. Spaces alone still enable Clear, and the preview appears once the trimmed query contains text. All four categories stay visible for any query.
 
-Each `Category` has a string ID, name and image key. Home maps the typed array into two columns using stable IDs. Each card resolves its local photo and passes the selected category to Home through `onPress(category)`. Home displays its name in a native alert. The app has one route, `/`.
+Each `Category` has a string ID, name and image key. Home maps the typed array into two columns using stable IDs. Each card resolves its local photo and passes the selected category to Home through `onPress(category)`. At the A2 milestone, Home displayed its name in a native alert on the single Home route.
 
 Photos are bundled from Unsplash: [stationery](https://images.unsplash.com/photo-1531346878377-a5be20888e57), [coffee](https://images.unsplash.com/photo-1442512595331-e89e73853f31), [headphones](https://images.unsplash.com/photo-1505740420928-5e560c06d30e), [bottles](https://images.unsplash.com/photo-1602143407151-7111542de6e8).
 
 ### iPhone demo and screenshots
 
-Use the Expo Go instructions above. Save original captures under `docs/screenshots/assignment-2/`. Device confirmation and image links are pending.
+Use the Expo Go instructions above. Save original captures under `docs/screenshots/assignment-2/`. Saved A2 captures: [1](docs/screenshots/assignment-2/1.png), [2](docs/screenshots/assignment-2/2.png), [3](docs/screenshots/assignment-2/3.png).
 
 | Action | Expected result | Screenshot |
 | --- | --- | --- |
@@ -68,3 +71,29 @@ Use the Expo Go instructions above. Save original captures under `docs/screensho
 | Type “pens” and dismiss the keyboard | Clear and “Searching for: pens” are visible. All four categories are still available. | search-preview.png |
 | Tap Clear, then enter only spaces | Clear empties the field and hides the preview. Spaces show Clear with no preview. | |
 | Clear again. Tap each category and dismiss its alert | Each title matches the pressed card. Dismissing returns to the same Home screen. Capture Campus Coffee. | category-alert.png |
+
+## Assignment 3 — Category navigation
+
+Home and Explore share a native tab bar. Selecting a Home card pushes a category detail screen onto the root Stack. Its typed route parameter identifies the category in the local array. Back returns to Home with the search field and cards ready to use.
+
+| Card | Route |
+| --- | --- |
+| Lecture Stationery | `/category/lecture` |
+| Campus Coffee | `/category/cafe` |
+| Study Headphones | `/category/audio` |
+| Refill Bottles | `/category/refill` |
+
+### Verification and iPhone evidence
+
+TypeScript and lint passed. Expo exported the iOS bundle. In a 375 × 667 browser viewport, all four cards opened the matching title, ID and placeholder. The Back control restored Home and its search text. Explore, Home, Clear, direct entry to /category/999, and Back from that error screen also passed. The physical iPhone demo is pending.
+
+Run the app in Expo Go using the steps above. Save your original screenshots in `docs/screenshots/assignment-3/`.
+
+| Screenshot | Capture on iPhone |
+| --- | --- |
+| `01-home-tabs.png` | Type pens on Home and dismiss the keyboard. Show the search preview, category grid and Home/Explore tabs. |
+| `02-category-cafe.png` | Tap Campus Coffee. Show the stack title, Back control, cafe ID and Products coming next. |
+| `03-explore-tab.png` | Tap Back, confirm pens is still there, then switch to Explore. Show its content and selected tab. |
+| `04-category-not-found.png` | Open the invalid deep link. Show the Category header, Category not found message and Back control. |
+
+For the invalid link, copy the Expo Go LAN address from Metro, such as `exp://192.168.1.20:8081`. Use your actual address and port, append `/--/category/999`, and open the resulting URL on the iPhone in Safari. Accept the prompt to open Expo Go. Back should take you to Home. Also tap each of the other three category cards and check its name and ID against the table.

@@ -1,12 +1,20 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '../../components/ProductCard';
+import { products, type Product } from '../../data/products';
 import { categories } from '../../data/categories';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const category = categories.find(item => item.id === id);
+
+  const categoryProducts = products.filter(product => product.categoryId === id);
+
+  function handleAdd(product: Product) {
+    Alert.alert(product.name, 'Cart coming soon.');
+  }
 
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.screen}>
@@ -17,8 +25,10 @@ export default function CategoryScreen() {
         </Text>
         {category ? (
           <>
-            <Text style={styles.body}>Products coming next.</Text>
             <Text style={styles.identifier}>Category ID: {category.id}</Text>
+            {categoryProducts.map(product => (
+              <ProductCard key={product.id} product={product} onAdd={handleAdd} />
+            ))}
           </>
         ) : (
           <Text style={styles.body}>Return to Home to choose an available category.</Text>

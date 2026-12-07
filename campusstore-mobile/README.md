@@ -22,8 +22,11 @@ src/
   app/(tabs)/explore.tsx       Explore tab
   app/category/[id].tsx        Category detail and unknown-ID fallback
   components/CategoryCard.tsx   Accessible image button and typed press callback
+  components/ProductCard.tsx   Product image, name, quantity, price and ADD
+  data/products.ts             Typed product catalog with category IDs
   data/categories.ts           Category type and four campus categories
 assets/images/categories/      Bundled category photos
+assets/images/products/        Bundled product photos
 app.json              Expo app identity and Router configuration
 package.json          Dependencies and development commands
 package-lock.json     Reproducible npm installation
@@ -97,3 +100,24 @@ Run the app in Expo Go using the steps above. Save your original screenshots in 
 | `04-category-not-found.png` | Open the invalid deep link. Show the Category header, Category not found message and Back control. |
 
 For the invalid link, copy the Expo Go LAN address from Metro, such as `exp://192.168.1.20:8081`. Use your actual address and port, append `/--/category/999`, and open the resulting URL on the iPhone in Safari. Accept the prompt to open Expo Go. Back should take you to Home. Also tap each of the other three category cards and check its name and ID against the table.
+
+## Assignment 4 — Category products
+
+Each category now shows two products from a local sample catalog. Each Product has a unique string ID, a categoryId matching a Category ID, a name, numeric price in rupees, quantity text and a bundled image key. The category screen uses find for the category, filter for its products and map inside the existing ScrollView. Each ProductCard passes its product to the screen's onAdd callback. The native alert displays the product name and “Cart coming soon.”
+
+| Category | Products and sample prices | iPhone screenshot |
+| --- | --- | --- |
+| Lecture Stationery | A5 Spiral Notebook ₹65, Black Click Pen ₹15 | `01-lecture-products.png` |
+| Campus Coffee | Campus Latte ₹80, Iced Milk Coffee ₹90 | `02-cafe-products.png` |
+| Study Headphones | Library Headphones ₹799, Pocket Wireless Earbuds ₹999 | `03-audio-products.png` |
+| Refill Bottles | Campus Flask ₹349, Clear Water Bottle ₹20 | `04-refill-products.png` |
+
+### A4 verification and iPhone demo
+
+At 320 × 568, the browser checks opened all four categories from Home, checked product names, prices, quantities and photos, and returned with the search query intact. Explore, Clear, the unknown category route and Back also passed. An isolated callback test checked all eight ADD buttons against a substitute for the native Alert API. The iOS bundle included all eight product photos.
+
+Open CampusStore in Expo Go using the run instructions above. Enter pens on Home and dismiss the keyboard. Open each category in the table. Confirm the heading and first card appear below the iPhone navigation bar and both products are reachable. Tap each ADD and verify its exact product name in the alert. After dismissing, the same product list should remain visible. Use Back to confirm Home still shows the search preview. Open /category/999 using the A3 deep-link instructions and verify the unknown-category message.
+
+Save the four category screenshots above under `docs/screenshots/assignment-4/`. Include the category heading and both cards where possible. Save a fifth screenshot, `05-add-campus-latte.png`, with the Campus Latte alert open. Physical-device confirmation and A4 screenshots are pending.
+
+Bundled product photos from Unsplash: [spiral notebook](https://images.unsplash.com/photo-1531346878377-a5be20888e57), [writing pen](https://images.unsplash.com/photo-1583485088034-697b5bc54ccd), [latte](https://images.unsplash.com/photo-1570968915860-54d5c301fa9f), [cold brew](https://images.unsplash.com/photo-1461023058943-07fcbe16d735), [headphones](https://images.unsplash.com/photo-1505740420928-5e560c06d30e), [earbuds](https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1), [campus bottle](https://images.unsplash.com/photo-1602143407151-7111542de6e8), [sports bottle](https://images.unsplash.com/photo-1523362628745-0c100150b504).

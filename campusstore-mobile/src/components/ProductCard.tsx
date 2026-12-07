@@ -44,17 +44,15 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
+    width: '48%',
+    overflow: 'hidden',
     backgroundColor: '#FFFFFF',
     borderColor: '#CAD6CA',
     borderWidth: 1,
     borderRadius: 8,
   },
-  photo: { width: 80, height: 80, borderRadius: 5 },
-  details: { flex: 1, gap: 4 },
+  photo: { width: '100%', height: 'auto', aspectRatio: 1.35 },
+  details: { flex: 1, gap: 4, padding: 10 },
   name: { color: '#20342A', fontSize: 17, fontWeight: '600' },
   quantity: { color: '#48574E', fontSize: 14 },
   actions: {
@@ -63,13 +61,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 6,
-    marginTop: 4,
+    marginTop: 'auto',
+    paddingTop: 6,
   },
   price: { color: '#20342A', fontSize: 16, fontWeight: '600' },
   button: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 10,
     borderRadius: 6,
     backgroundColor: '#24553B',
   },

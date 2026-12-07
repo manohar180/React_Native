@@ -1,123 +1,101 @@
 # CampusStore
 
-CampusStore is a student project for browsing campus essentials. Assignment 1 introduces the Home screen, with a campus location, a search field and an introduction to the category section. North Campus is a sample location.
+CampusStore is an Expo SDK 58 app for browsing essentials at the sample North Campus location. Four categories contain eight products with bundled photos and sample prices in rupees. Home previews the search text while keeping every category available. ADD displays a product-specific “Cart coming soon.” alert.
 
 ## Run on an iPhone
 
-1. Install Node.js 22.13.1 (the version used for this project) and Expo Go with SDK 58 support.
-2. Open a PowerShell terminal in the directory containing package.json.
-3. Run `npm.cmd ci` to install the versions recorded in package-lock.json.
-4. Connect the laptop and iPhone to the same Wi-Fi. Run `npm.cmd start -- --go` and keep the terminal open.
-5. Scan the QR code with the iPhone Camera, then open CampusStore in Expo Go. Press Ctrl+C in the terminal when finished.
+1. From the React-Native repository root, open `campusstore-mobile` in PowerShell.
+2. With Node.js 22.13.1 and npm installed, run `npm.cmd ci` on a fresh checkout.
+3. Connect the laptop and iPhone to the same Wi-Fi. Run `npm.cmd start -- --go`.
+4. Scan the QR code with Camera and open it in an SDK 58-compatible Expo Go. Keep Metro running for the demo.
 
-Use `npm.cmd run web` for a browser preview, `npm.cmd run typecheck` for TypeScript, and `npm.cmd run lint` for lint checks.
+Use `npm.cmd run web` for a browser preview, `npm.cmd run typecheck` for TypeScript, and `npm.cmd run lint` for lint.
 
-## Project structure
+## Navigation and source files
+
+Home (`/`) and Explore (`/explore`) share native tabs. Pressing a Home card pushes `/category/[id]` onto the root Stack. Back returns to Home with its search text. Each valid category has a list header with its name, product count and ID. An unknown ID opens a separate error view.
 
 ```text
 src/
-  app/_layout.tsx              Root Stack
-  app/(tabs)/_layout.tsx       Native Home and Explore tabs
-  app/(tabs)/index.tsx         Home screen and search state at /
-  app/(tabs)/explore.tsx       Explore tab
-  app/category/[id].tsx        Category detail and unknown-ID fallback
-  components/CategoryCard.tsx   Accessible image button and typed press callback
-  components/ProductCard.tsx   Product image, name, quantity, price and ADD
-  data/products.ts             Typed product catalog with category IDs
-  data/categories.ts           Category type and four campus categories
-assets/images/categories/      Bundled category photos
-assets/images/products/        Bundled product photos
-app.json              Expo app identity and Router configuration
-package.json          Dependencies and development commands
-package-lock.json     Reproducible npm installation
-tsconfig.json         Strict TypeScript configuration
+  app/
+    _layout.tsx           Root Stack
+    (tabs)/
+      _layout.tsx         Home and Explore tabs
+      index.tsx           Home, search and category grid
+      explore.tsx         Explore screen
+    category/[id].tsx     Category lookup and product FlatList
+  components/
+    CategoryCard.tsx      Category photo, name and press callback
+    ProductCard.tsx       Product photo, name, pack size, price and ADD
+  data/
+    categories.ts         Category type and local category array
+    products.ts           Product type and local product array
+assets/images/            Bundled category and product photos
+docs/screenshots/         iPhone evidence by milestone
+app.json                  Expo identity and Router configuration
+package.json              Dependencies and development commands
+package-lock.json         Reproducible npm installation
+tsconfig.json             Strict TypeScript configuration
 ```
 
-The app uses Expo SDK 58, React Native, TypeScript and Expo Router. Home uses native layout, text and input components. SafeAreaView comes from react-native-safe-area-context as in the Class 1 notes.
+## TypeScript models
 
-## Assignment 1 demo and evidence
+```ts
+type Category = { id: string; name: string; image: string };
 
-At the A1 milestone, Home had one route, static display text and an uncontrolled native search field.
+type Product = {
+  id: string;
+  categoryId: string;
+  name: string;
+  price: number;
+  quantity: string;
+  image: string;
+};
+```
 
-| Test | Expected result |
+The image strings identify bundled photos. Each product's categoryId matches a category's id. The detail route uses find to look up one category and filter to collect its products. FlatList passes each product to renderItem, uses the product ID as its stable key, and lays out two cards per row. Prices stay numeric in the catalog. ProductCard formats the rupee price and calls its typed onAdd callback with the selected product.
+
+## Milestones and saved screenshots
+
+| Milestone | Change | Saved device evidence |
+| --- | --- | --- |
+| A1 · assignment-1 | Static Home, safe area, search input and category introduction | [Home](docs/screenshots/assignment-1/image.png) |
+| A2 · assignment-2 | Controlled search, Clear, preview and reusable category cards | [Capture 1](docs/screenshots/assignment-2/1.png), [capture 2](docs/screenshots/assignment-2/2.png), [capture 3](docs/screenshots/assignment-2/3.png) |
+| A3 · assignment-3 | Tabs and dynamic category navigation | [Home](docs/screenshots/assignment-3/home-tabs.png), [Explore](docs/screenshots/assignment-3/Explore-tab.png), [Coffee detail](docs/screenshots/assignment-3/Category-cafe.png) |
+| A4 · assignment-4 | Filtered product cards using ScrollView and map, with ADD alerts | [Stationery](docs/screenshots/assignment-4/lecture-products.png), [coffee](docs/screenshots/assignment-4/cafe-products.png), [headphones](docs/screenshots/assignment-4/audio-products.png), [bottles](docs/screenshots/assignment-4/refill-products.png), [alert](docs/screenshots/assignment-4/add-campus-latte.png) |
+| A5 · planned tag assignment-5 | Two-column FlatList with category counts and empty-list handling | Awaiting iPhone captures |
+
+## Assignment 5 verification and device demo
+
+TypeScript and Expo lint passed, and Expo exported the iOS bundle. At 320 × 568, each of the four category routes displayed its correct pair, photos, quantities, prices and count. The two photos aligned on one row without horizontal overflow. Back preserved the search preview, tabs switched, and Clear reset the field. A component check verified the stable IDs and all eight product-specific alert callbacks. Native alert appearance and iPhone header clearance require a device check.
+
+| Category route | Expected products |
 | --- | --- |
-| Open the app in portrait | CampusStore, the tagline, North Campus, the search hint and Shop by Category are visible. Content clears the system bars. |
-| Tap the search field and enter “notebook” | The keyboard opens and the field displays the word. The category introduction stays in place. Press Done to dismiss. |
-| Rotate to landscape with rotation lock off, or increase iOS text size | Lines wrap. Swipe up when the content exceeds the available height and check the last line is reachable. Return to portrait. |
+| /category/lecture | A5 Spiral Notebook ₹65 and Black Click Pen ₹15 |
+| /category/cafe | Campus Latte ₹80 and Iced Milk Coffee ₹90 |
+| /category/audio | Library Headphones ₹799 and Pocket Wireless Earbuds ₹999 |
+| /category/refill | Campus Flask ₹349 and Clear Water Bottle ₹20 |
 
-Device results and screenshot evidence are pending. Save the original iPhone captures under `docs/screenshots/assignment-1/`:
+Save original screenshots under `docs/screenshots/assignment-5/`. Link the captures here after saving them.
 
-- `home-portrait.png` — full Home screen with the keyboard dismissed and the search hint visible.
-- `home-compact.png` — landscape or larger text, scrolled as needed to show the category introduction.
+| Filename | iPhone test |
+| --- | --- |
+| `01-product-grid.png` | Type pens on Home, dismiss the keyboard and open Campus Coffee. Capture the category title, “2 products” and both cards side by side. The header should clear the navigation bar. |
+| `02-add-alert.png` | Tap ADD on Campus Latte and capture its name and “Cart coming soon.” Dismiss and check the same two cards remain. |
+| `03-valid-empty.png` | Open the temporary Lab Supplies category described below. Capture its title, “0 products” and empty-list message. |
+| `04-invalid-category.png` | Open the invalid link below. Capture “Category not found” and the Back control. |
+| `05-home-after-back.png` | From a stocked category opened with pens in the Home search field, tap Back. Capture the retained preview, category cards and tabs. Switch to Explore and back, then tap Clear. |
 
-The milestone tag is `assignment-1`. Record actual device results and link the captures here before tagging the verified submission.
+**Reproduce a valid empty list.** For this demo only, add the following entry inside the categories array in `src/data/categories.ts`, save, and tap Lab Supplies on Home. It has a real category ID and zero matching products. Remove only this entry after the capture. This same temporary-category scenario passed in the browser, and the original catalog was restored.
 
-## Checks performed for A1
+```ts
+{ id: 'empty-demo', name: 'Lab Supplies', image: 'notebooks' },
+```
 
-TypeScript and Expo lint both exited successfully. Expo Doctor passed 20 of 20 checks. Metro served the iOS development bundle, and the iOS production export produced a Hermes bundle. In Edge at 320 × 568, Home rendered its text and search accepted “notebook”. At 320 × 200, the content scrolled vertically with zero horizontal overflow. The iPhone demo still requires a physical test.
+**Reproduce an unknown ID.** Append `/--/category/999` to your actual Metro Expo Go address, open it in iPhone Safari, and accept the Expo Go prompt. For example, `exp://192.168.1.20:8081/--/category/999`. Verify Back returns to Home. Direct entry and Back passed in the browser.
 
-## Assignment 2 — Interactive Home
-
-Home keeps the search field and its preview in sync through `searchQuery`, `value` and `onChangeText`. Clear resets the field. Spaces alone still enable Clear, and the preview appears once the trimmed query contains text. All four categories stay visible for any query.
-
-Each `Category` has a string ID, name and image key. Home maps the typed array into two columns using stable IDs. Each card resolves its local photo and passes the selected category to Home through `onPress(category)`. At the A2 milestone, Home displayed its name in a native alert on the single Home route.
+## Photo credits
 
 Photos are bundled from Unsplash: [stationery](https://images.unsplash.com/photo-1531346878377-a5be20888e57), [coffee](https://images.unsplash.com/photo-1442512595331-e89e73853f31), [headphones](https://images.unsplash.com/photo-1505740420928-5e560c06d30e), [bottles](https://images.unsplash.com/photo-1602143407151-7111542de6e8).
-
-### iPhone demo and screenshots
-
-Use the Expo Go instructions above. Save original captures under `docs/screenshots/assignment-2/`. Saved A2 captures: [1](docs/screenshots/assignment-2/1.png), [2](docs/screenshots/assignment-2/2.png), [3](docs/screenshots/assignment-2/3.png).
-
-| Action | Expected result | Screenshot |
-| --- | --- | --- |
-| Open Home and scroll through the grid | CampusStore header, category introduction, four labeled photos in two columns | home-categories.png |
-| Type “pens” and dismiss the keyboard | Clear and “Searching for: pens” are visible. All four categories are still available. | search-preview.png |
-| Tap Clear, then enter only spaces | Clear empties the field and hides the preview. Spaces show Clear with no preview. | |
-| Clear again. Tap each category and dismiss its alert | Each title matches the pressed card. Dismissing returns to the same Home screen. Capture Campus Coffee. | category-alert.png |
-
-## Assignment 3 — Category navigation
-
-Home and Explore share a native tab bar. Selecting a Home card pushes a category detail screen onto the root Stack. Its typed route parameter identifies the category in the local array. Back returns to Home with the search field and cards ready to use.
-
-| Card | Route |
-| --- | --- |
-| Lecture Stationery | `/category/lecture` |
-| Campus Coffee | `/category/cafe` |
-| Study Headphones | `/category/audio` |
-| Refill Bottles | `/category/refill` |
-
-### Verification and iPhone evidence
-
-TypeScript and lint passed. Expo exported the iOS bundle. In a 375 × 667 browser viewport, all four cards opened the matching title, ID and placeholder. The Back control restored Home and its search text. Explore, Home, Clear, direct entry to /category/999, and Back from that error screen also passed. The physical iPhone demo is pending.
-
-Run the app in Expo Go using the steps above. Save your original screenshots in `docs/screenshots/assignment-3/`.
-
-| Screenshot | Capture on iPhone |
-| --- | --- |
-| `01-home-tabs.png` | Type pens on Home and dismiss the keyboard. Show the search preview, category grid and Home/Explore tabs. |
-| `02-category-cafe.png` | Tap Campus Coffee. Show the stack title, Back control, cafe ID and Products coming next. |
-| `03-explore-tab.png` | Tap Back, confirm pens is still there, then switch to Explore. Show its content and selected tab. |
-| `04-category-not-found.png` | Open the invalid deep link. Show the Category header, Category not found message and Back control. |
-
-For the invalid link, copy the Expo Go LAN address from Metro, such as `exp://192.168.1.20:8081`. Use your actual address and port, append `/--/category/999`, and open the resulting URL on the iPhone in Safari. Accept the prompt to open Expo Go. Back should take you to Home. Also tap each of the other three category cards and check its name and ID against the table.
-
-## Assignment 4 — Category products
-
-Each category now shows two products from a local sample catalog. Each Product has a unique string ID, a categoryId matching a Category ID, a name, numeric price in rupees, quantity text and a bundled image key. The category screen uses find for the category, filter for its products and map inside the existing ScrollView. Each ProductCard passes its product to the screen's onAdd callback. The native alert displays the product name and “Cart coming soon.”
-
-| Category | Products and sample prices | iPhone screenshot |
-| --- | --- | --- |
-| Lecture Stationery | A5 Spiral Notebook ₹65, Black Click Pen ₹15 | `01-lecture-products.png` |
-| Campus Coffee | Campus Latte ₹80, Iced Milk Coffee ₹90 | `02-cafe-products.png` |
-| Study Headphones | Library Headphones ₹799, Pocket Wireless Earbuds ₹999 | `03-audio-products.png` |
-| Refill Bottles | Campus Flask ₹349, Clear Water Bottle ₹20 | `04-refill-products.png` |
-
-### A4 verification and iPhone demo
-
-At 320 × 568, the browser checks opened all four categories from Home, checked product names, prices, quantities and photos, and returned with the search query intact. Explore, Clear, the unknown category route and Back also passed. An isolated callback test checked all eight ADD buttons against a substitute for the native Alert API. The iOS bundle included all eight product photos.
-
-Open CampusStore in Expo Go using the run instructions above. Enter pens on Home and dismiss the keyboard. Open each category in the table. Confirm the heading and first card appear below the iPhone navigation bar and both products are reachable. Tap each ADD and verify its exact product name in the alert. After dismissing, the same product list should remain visible. Use Back to confirm Home still shows the search preview. Open /category/999 using the A3 deep-link instructions and verify the unknown-category message.
-
-Save the four category screenshots above under `docs/screenshots/assignment-4/`. Include the category heading and both cards where possible. Save a fifth screenshot, `05-add-campus-latte.png`, with the Campus Latte alert open. Physical-device confirmation and A4 screenshots are pending.
 
 Bundled product photos from Unsplash: [spiral notebook](https://images.unsplash.com/photo-1531346878377-a5be20888e57), [writing pen](https://images.unsplash.com/photo-1583485088034-697b5bc54ccd), [latte](https://images.unsplash.com/photo-1570968915860-54d5c301fa9f), [cold brew](https://images.unsplash.com/photo-1461023058943-07fcbe16d735), [headphones](https://images.unsplash.com/photo-1505740420928-5e560c06d30e), [earbuds](https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1), [campus bottle](https://images.unsplash.com/photo-1602143407151-7111542de6e8), [sports bottle](https://images.unsplash.com/photo-1523362628745-0c100150b504).

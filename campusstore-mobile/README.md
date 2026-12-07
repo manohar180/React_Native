@@ -1,4 +1,4 @@
-﻿# CampusStore
+# CampusStore
 
 CampusStore is a student project for browsing campus essentials. Assignment 1 introduces the Home screen, with a campus location, a search field and an introduction to the category section. North Campus is a sample location.
 
@@ -15,9 +15,12 @@ Use `npm.cmd run web` for a browser preview, `npm.cmd run typecheck` for TypeScr
 ## Project structure
 
 ```text
-src/app/
-  _layout.tsx         Expo Router renders the current page through Slot
-  index.tsx           Home screen at /
+src/
+  app/_layout.tsx         Expo Router renders the current page through Slot
+  app/index.tsx       Home screen and search state at /
+  components/CategoryCard.tsx   Accessible image button and typed press callback
+  data/categories.ts           Category type and four campus categories
+assets/images/categories/      Bundled category photos
 app.json              Expo app identity and Router configuration
 package.json          Dependencies and development commands
 package-lock.json     Reproducible npm installation
@@ -28,7 +31,7 @@ The app uses Expo SDK 58, React Native, TypeScript and Expo Router. Home uses na
 
 ## Assignment 1 demo and evidence
 
-A1 implementation is ready for device verification. It has one route and static display text. The native search field holds what you type. Category and product data models begin in later milestones.
+At the A1 milestone, Home had one route, static display text and an uncontrolled native search field.
 
 | Test | Expected result |
 | --- | --- |
@@ -46,3 +49,22 @@ The milestone tag is `assignment-1`. Record actual device results and link the c
 ## Checks performed for A1
 
 TypeScript and Expo lint both exited successfully. Expo Doctor passed 20 of 20 checks. Metro served the iOS development bundle, and the iOS production export produced a Hermes bundle. In Edge at 320 × 568, Home rendered its text and search accepted “notebook”. At 320 × 200, the content scrolled vertically with zero horizontal overflow. The iPhone demo still requires a physical test.
+
+## Assignment 2 — Interactive Home
+
+Home keeps the search field and its preview in sync through `searchQuery`, `value` and `onChangeText`. Clear resets the field. Spaces alone still enable Clear, and the preview appears once the trimmed query contains text. All four categories stay visible for any query.
+
+Each `Category` has a string ID, name and image key. Home maps the typed array into two columns using stable IDs. Each card resolves its local photo and passes the selected category to Home through `onPress(category)`. Home displays its name in a native alert. The app has one route, `/`.
+
+Photos are bundled from Unsplash: [stationery](https://images.unsplash.com/photo-1531346878377-a5be20888e57), [coffee](https://images.unsplash.com/photo-1442512595331-e89e73853f31), [headphones](https://images.unsplash.com/photo-1505740420928-5e560c06d30e), [bottles](https://images.unsplash.com/photo-1602143407151-7111542de6e8).
+
+### iPhone demo and screenshots
+
+Use the Expo Go instructions above. Save original captures under `docs/screenshots/assignment-2/`. Device confirmation and image links are pending.
+
+| Action | Expected result | Screenshot |
+| --- | --- | --- |
+| Open Home and scroll through the grid | CampusStore header, category introduction, four labeled photos in two columns | home-categories.png |
+| Type “pens” and dismiss the keyboard | Clear and “Searching for: pens” are visible. All four categories are still available. | search-preview.png |
+| Tap Clear, then enter only spaces | Clear empties the field and hides the preview. Spaces show Clear with no preview. | |
+| Clear again. Tap each category and dismiss its alert | Each title matches the pressed card. Dismissing returns to the same Home screen. Capture Campus Coffee. | category-alert.png |
